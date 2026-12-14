@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- C fotocamera: arco aperto a destra -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M38,30 A7,7 0 1,0 38,44"/>
+
+    <!-- anello grande: aperto in basso, lato sinistro dritto -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M68,50 A17,17 0 1,0 36.5,42"/>
+
+    <!-- I verticale sotto l'anello -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M54,68 L54,80"/>
+
+    <!-- puntino E1 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,84 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"/>
+
+    <!-- apostrofo, rosso Nothing, in alto a destra -->
+    <path
+        android:strokeColor="#FFD71921"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M71,31 Q75,35 71,39"/>
+</vector>
