@@ -1,0 +1,81 @@
+# GlyphNotify
+
+Advanced Glyph notifications for Nothing Phone (1) running ParanoidGlyph (AOSPA / LineageOS-based ROMs).
+
+Maps notifications to Glyph zones per app and per contact. Nothing OS only offers a single
+hardwired "essential" dot per app: GlyphNotify extends the concept to all five zones of the
+Phone (1) with app or keyword matching, while everything else stays stock.
+
+## Features
+
+- Notification listener that lights a Glyph zone of your choice when a notification arrives
+- Rules: exact package, keyword in title/text (e.g. a contact name), or both
+- Zone turns off when the notification is read or dismissed
+- Visual zone picker drawn from the actual Phone (1) glyph layout
+- Keepalive: re-asserts the frame every second while notifications are active, because the
+  ROM's own animations (charging, notification animation, flip) clear the LEDs when they end
+
+## Why no Glyph SDK
+
+The official Nothing Glyph SDK (`glyph-matrix-sdk-2.0.aar` from the Glyph Developer Kit)
+does not work on the ParanoidGlyph port: `registerSDK` fails with
+`BadParcelableException: Parcel data not fully consumed` because the SDK 2.0 AIDL speaks a
+different `IGlyphService` than the one exposed by the port's GlyphAdapter
+(`com.nothing.thirdparty`).
+
+GlyphNotify ships a minimal handwritten AIDL client instead:
+
+- AIDL mirror of the adapter's interface in `com.nothing.thirdparty`
+- Binds `com.nothing.thirdparty/.GlyphService` with action `com.nothing.thirdparty.IGlyphService`
+- `register()` + `openSession()` + `setFrameColors(int[5])`, values `0..4095`
+- No SDK, no Nothing key, no special permissions
+
+Zone order in `setFrameColors` (Phone 1): `[C camera, apostrophe, big circle, I, dot]`.
+
+## Requirements
+
+- Nothing Phone (1) with a ParanoidGlyph-based ROM (GlyphAdapter installed)
+- Notification access granted to the app (asked at first launch)
+
+Grant it from adb if the toggle gets reset by reinstalls:
+
+```
+adb shell cmd notification allow_listener it.epstein.glyphnotify/.GlyphListenerService
+```
+
+## Build
+
+Standard Android Studio project. Open, press Run. Or:
+
+```
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Test notifications
+
+```
+adb shell cmd notification post -t "Mario Rossi" test1 "messaggio di prova"
+```
+
+Remove by swiping the notification away (the `remove` subcommand does not exist on all builds).
+
+## Known limitations
+
+- Contact matching is a plain substring match on title/text, no address book lookup
+- One zone per notification; first matching rule wins
+- The ROM's charging animation temporarily overrides the frame while plugged in; the
+  keepalive restores it within a second
+
+## Disclaimer
+
+This app was built with AI assistance (Vibe / Mistral): the Kotlin code, the AIDL client and
+the graphics (zone picker, launcher icon) were largely AI-generated, then tested and iterated
+on a real Phone (1). The geometry of the in-app glyph is functional but visually rough.
+
+Contributions and patches are welcome, especially to the graphics side: a hand-tuned zone
+picker and a better launcher icon are the most valuable improvements.
+
+## License
+
+MIT
