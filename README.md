@@ -67,6 +67,11 @@ Remove by swiping the notification away (the `remove` subcommand does not exist 
 - The ROM's charging animation temporarily overrides the frame while plugged in; the
   keepalive restores it within a second
 
+## Known port limitations (not caused by this app)
+
+- The red recording indicator LED is not driven by the ParanoidGlyph port: it is separate
+  hardware outside the Glyph interface, and the stock Nothing OS path is not implemented
+
 ## Disclaimer
 
 This app was built with AI assistance (Vibe / Mistral): the Kotlin code, the AIDL client and
