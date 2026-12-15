@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.ContactsContract
 import android.provider.Settings
 import android.view.Gravity
 import android.view.ViewGroup
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusView: TextView
     private var rules = mutableListOf<Rule>()
     private var selectedZone = 0
+    private lateinit var kwEdit: EditText
 
     private val zoneNames = listOf(
         "C fotocamera", "Apostrofo", "Cerchio", "I centrale", "Puntino"
@@ -80,9 +82,30 @@ class MainActivity : AppCompatActivity() {
         root.addView(sectionLabel("Nuova regola"))
 
         val pkgEdit = input("package, es. com.whatsapp (vuoto = tutti)")
-        val kwEdit = input("parola o nome contatto (vuoto = tutti)")
+        kwEdit = input("parola o nome contatto (vuoto = tutti)")
         root.addView(pkgEdit)
         root.addView(kwEdit)
+        root.addView(space(8))
+
+        root.addView(outlinedButton("Scegli app installata") {
+            showAppPicker { pkg ->
+                pkgEdit.setText(pkg)
+                Toast.makeText(this, pkg, Toast.LENGTH_SHORT).show()
+            }
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        })
+        root.addView(outlinedButton("Prendi nome dalla rubrica") {
+            startActivityForResult(
+                Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI), 41
+            )
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        })
         root.addView(space(12))
 
         // selettore zona: glifo cliccabile
@@ -152,6 +175,37 @@ class MainActivity : AppCompatActivity() {
     }
 
     // --- helper UI ---
+
+    private fun showAppPicker(onPick: (String) -> Unit) {
+        val pm = packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = pm.queryIntentActivities(launcher, 0)
+            .map { it to it.loadLabel(pm).toString() }
+            .sortedWith(compareBy { it.second.lowercase() })
+        val labels = apps.map { it.second }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Scegli app")
+            .setItems(labels) { _, i -> onPick(apps[i].first.activityInfo.packageName) }
+            .setNegativeButton("annulla", null)
+            .show()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 41 && resultCode == RESULT_OK && data?.data != null) {
+            val name = contentResolver.query(
+                data.data!!,
+                arrayOf(ContactsContract.Contacts.DISPLAY_NAME),
+                null, null, null
+            )?.use { if (it.moveToFirst()) it.getString(0) else null }
+            if (name != null) {
+                kwEdit.setText(name)
+            } else {
+                Toast.makeText(this, "contatto illeggibile", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
