@@ -64,7 +64,9 @@ Remove by swiping the notification away (the `remove` subcommand does not exist 
 
 ## Known limitations
 
-- Contact matching is a plain substring match on title/text, no address book lookup
+- Matching is a plain substring match on notification title/text; the built-in contact
+  picker just fills in the contact's display name, so notifications that don't include
+  the exact name won't match
 - One zone per notification; first matching rule wins
 - The ROM's charging animation temporarily overrides the frame while plugged in; the
   keepalive restores it within a second
