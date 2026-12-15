@@ -1,4 +1,4 @@
-<img src="docs/img/logo.svg" width="96" align="left" style="margin:0 16px 8px 0"/>
+<p align="center"><img src="docs/img/logo.svg" width="96"/></p>
 
 # GlyphNotify
 
@@ -66,9 +66,17 @@ Remove by swiping the notification away (the `remove` subcommand does not exist 
 
 ## Screenshots
 
-| Camera zone lit | Ring zone test | Zone picker |
-|---|---|---|
-| ![](docs/img/glyph-camera.png) | ![](docs/img/glyph-ring.png) | ![](docs/img/picker.png) |
+Camera zone lit:
+
+<img src="docs/img/glyph-camera.png" width="360" alt="Camera zone lit"/>
+
+Ring zone test:
+
+<img src="docs/img/glyph-ring.png" width="360" alt="Ring zone test"/>
+
+Zone picker:
+
+<img src="docs/img/picker.png" width="360" alt="Zone picker"/>
 
 ## Known limitations
 
