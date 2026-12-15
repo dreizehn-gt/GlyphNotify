@@ -28,6 +28,7 @@
 
     <string name="section_test">Test</string>
     <string name="btn_all_off">Turn all off</string>
+    <string name="btn_github">Source on GitHub</string>
 
     <string name="dialog_pick_app">Choose app</string>
     <string name="btn_cancel">cancel</string>

@@ -173,6 +173,11 @@ class MainActivity : AppCompatActivity() {
             ).apply { setMargins(0, 12, 0, 0) }
         })
 
+        root.addView(space(28))
+        root.addView(outlinedButton(getString(R.string.btn_github)) {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/dreizehn-gt/GlyphNotify")))
+        })
+
         scroll.addView(root)
         setContentView(scroll)
     }

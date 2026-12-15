@@ -28,6 +28,7 @@
 
     <string name="section_test">Test</string>
     <string name="btn_all_off">Spegni tutto</string>
+    <string name="btn_github">Codice su GitHub</string>
 
     <string name="dialog_pick_app">Scegli app</string>
     <string name="btn_cancel">annulla</string>
