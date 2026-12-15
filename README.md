@@ -1,3 +1,5 @@
+<img src="docs/img/logo.svg" width="96" align="left" style="margin:0 16px 8px 0"/>
+
 # GlyphNotify
 
 [![GitHub](https://img.shields.io/badge/GitHub-dreizehn--gt/GlyphNotify-181717?logo=github)](https://github.com/dreizehn-gt/GlyphNotify)
@@ -61,6 +63,12 @@ adb shell cmd notification post -t "Mario Rossi" test1 "messaggio di prova"
 ```
 
 Remove by swiping the notification away (the `remove` subcommand does not exist on all builds).
+
+## Screenshots
+
+| Camera zone lit | Ring zone test | Zone picker |
+|---|---|---|
+| ![](docs/img/glyph-camera.png) | ![](docs/img/glyph-ring.png) | ![](docs/img/picker.png) |
 
 ## Known limitations
 
