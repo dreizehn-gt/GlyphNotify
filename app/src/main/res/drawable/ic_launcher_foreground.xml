@@ -4,37 +4,15 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- C fotocamera: arco aperto a destra -->
     <path
+        android:name="ring"
+        android:pathData="M 69.6 69.6 A 22 22 0 1 1 69.6 38.4"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3"
+        android:strokeWidth="6"
         android:strokeLineCap="round"
-        android:pathData="M38,30 A7,7 0 1,0 38,44"/>
-
-    <!-- anello grande: aperto in basso, lato sinistro dritto -->
+        android:fillColor="#00000000" />
     <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round"
-        android:pathData="M68,50 A17,17 0 1,0 36.5,42"/>
-
-    <!-- I verticale sotto l'anello -->
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round"
-        android:pathData="M54,68 L54,80"/>
-
-    <!-- puntino E1 -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,84 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"/>
-
-    <!-- apostrofo, rosso Nothing, in alto a destra -->
-    <path
-        android:strokeColor="#FFD71921"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round"
-        android:pathData="M71,31 Q75,35 71,39"/>
+        android:name="dot"
+        android:pathData="M 54,54 m -3,0 a 3,3 0 1,0 6,0 a 3,3 0 1,0 -6,0"
+        android:fillColor="#FFD71921" />
 </vector>
