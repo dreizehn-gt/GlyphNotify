@@ -27,9 +27,12 @@ class MainActivity : AppCompatActivity() {
     private var selectedZone = 0
     private lateinit var kwEdit: EditText
 
-    private val zoneNames = listOf(
-        "C fotocamera", "Apostrofo", "Cerchio", "I centrale", "Puntino"
-    )
+    private val zoneNames by lazy {
+        listOf(
+            getString(R.string.zone_0), getString(R.string.zone_1), getString(R.string.zone_2),
+            getString(R.string.zone_3), getString(R.string.zone_4)
+        )
+    }
     // palette: monocromo Nothing, accento rosso
     private val bg = Color.parseColor("#FF000000")
     private val card = Color.parseColor("#FF161616")
@@ -41,7 +44,7 @@ class MainActivity : AppCompatActivity() {
     private val statusTick = object : Runnable {
         override fun run() {
             statusView.text = if (GlyphClient.connected())
-                "Glyph: connesso" else "Glyph: non connesso"
+                getString(R.string.status_connected) else getString(R.string.status_disconnected)
             handler.postDelayed(this, 2000)
         }
     }
@@ -74,20 +77,20 @@ class MainActivity : AppCompatActivity() {
 
         root.addView(space(24))
 
-        root.addView(outlinedButton("Accedi alle notifiche") {
+        root.addView(outlinedButton(getString(R.string.btn_notif_access)) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
 
         root.addView(space(28))
-        root.addView(sectionLabel("Nuova regola"))
+        root.addView(sectionLabel(getString(R.string.section_new_rule)))
 
-        val pkgEdit = input("package, es. com.whatsapp (vuoto = tutti)")
-        kwEdit = input("parola o nome contatto (vuoto = tutti)")
+        val pkgEdit = input(getString(R.string.hint_package))
+        kwEdit = input(getString(R.string.hint_keyword))
         root.addView(pkgEdit)
         root.addView(kwEdit)
         root.addView(space(8))
 
-        root.addView(outlinedButton("Scegli app installata") {
+        root.addView(outlinedButton(getString(R.string.btn_pick_app)) {
             showAppPicker { pkg ->
                 pkgEdit.setText(pkg)
                 Toast.makeText(this, pkg, Toast.LENGTH_SHORT).show()
@@ -97,7 +100,7 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
         })
-        root.addView(outlinedButton("Prendi nome dalla rubrica") {
+        root.addView(outlinedButton(getString(R.string.btn_pick_contact)) {
             startActivityForResult(
                 Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI), 41
             )
@@ -110,7 +113,7 @@ class MainActivity : AppCompatActivity() {
 
         // selettore zona: glifo cliccabile
         val zoneLabel = TextView(this).apply {
-            text = "Zona: ${zoneNames[selectedZone]}"
+            text = getString(R.string.zone_format, zoneNames[selectedZone])
             setTextColor(textMain)
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
@@ -119,7 +122,7 @@ class MainActivity : AppCompatActivity() {
 
         val picker = GlyphPickerView(this, { selectedZone }, {
             selectedZone = it
-            zoneLabel.text = "Zona: ${zoneNames[selectedZone]}"
+            zoneLabel.text = getString(R.string.zone_format, zoneNames[selectedZone])
         })
         picker.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(280)
@@ -127,22 +130,22 @@ class MainActivity : AppCompatActivity() {
         root.addView(picker)
 
         root.addView(space(16))
-        root.addView(filledButton("Aggiungi") {
+        root.addView(filledButton(getString(R.string.btn_add)) {
             rules.add(Rule(pkgEdit.text.toString().trim(), kwEdit.text.toString().trim(), selectedZone))
             RuleStore.save(this, rules)
             refreshRules()
-            Toast.makeText(this, "regola aggiunta", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.toast_rule_added, Toast.LENGTH_SHORT).show()
         })
 
         root.addView(space(28))
-        root.addView(sectionLabel("Regole attive"))
+        root.addView(sectionLabel(getString(R.string.section_rules)))
 
         rulesView = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(rulesView)
         refreshRules()
 
         root.addView(space(28))
-        root.addView(sectionLabel("Test"))
+        root.addView(sectionLabel(getString(R.string.section_test)))
 
         // griglia 2x3 di pulsanti test
         val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -164,7 +167,7 @@ class MainActivity : AppCompatActivity() {
         row(3, 4)
         root.addView(grid)
 
-        root.addView(outlinedButton("Spegni tutto") { GlyphClient.offAll() }.apply {
+        root.addView(outlinedButton(getString(R.string.btn_all_off)) { GlyphClient.offAll() }.apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { setMargins(0, 12, 0, 0) }
@@ -184,9 +187,9 @@ class MainActivity : AppCompatActivity() {
             .sortedWith(compareBy { it.second.lowercase() })
         val labels = apps.map { it.second }.toTypedArray()
         android.app.AlertDialog.Builder(this)
-            .setTitle("Scegli app")
+            .setTitle(getString(R.string.dialog_pick_app))
             .setItems(labels) { _, i -> onPick(apps[i].first.activityInfo.packageName) }
-            .setNegativeButton("annulla", null)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
             .show()
     }
 
@@ -202,7 +205,7 @@ class MainActivity : AppCompatActivity() {
             if (name != null) {
                 kwEdit.setText(name)
             } else {
-                Toast.makeText(this, "contatto illeggibile", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_contact_unreadable, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -268,7 +271,7 @@ class MainActivity : AppCompatActivity() {
         rulesView.removeAllViews()
         if (rules.isEmpty()) {
             rulesView.addView(TextView(this).apply {
-                text = "Nessuna regola. Le notifiche non accenderanno nulla."
+                text = getString(R.string.no_rules)
                 setTextColor(textDim)
                 textSize = 13f
             })
@@ -290,7 +293,7 @@ class MainActivity : AppCompatActivity() {
                     rules.removeAt(idx)
                     RuleStore.save(this@MainActivity, rules)
                     refreshRules()
-                    Toast.makeText(this@MainActivity, "regola eliminata", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, R.string.toast_rule_deleted, Toast.LENGTH_SHORT).show()
                 }
             }
             val dot = android.view.View(this).apply {
@@ -314,8 +317,8 @@ class MainActivity : AppCompatActivity() {
                 letterSpacing = 0.08f
                 typeface = Typeface.DEFAULT_BOLD
             })
-            val pk = if (r.pkg.isEmpty()) "tutte le app" else r.pkg
-            val kw = if (r.keyword.isEmpty()) "qualsiasi testo" else "'${r.keyword}'"
+            val pk = if (r.pkg.isEmpty()) getString(R.string.rule_all_apps) else r.pkg
+            val kw = if (r.keyword.isEmpty()) getString(R.string.rule_any_text) else getString(R.string.rule_kw_format, r.keyword)
             info.addView(TextView(this).apply {
                 text = "$pk · $kw"
                 setTextColor(textDim)

@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">GlyphNotify</string>
+
+    <string name="status_connected">Glyph: connesso</string>
+    <string name="status_disconnected">Glyph: non connesso</string>
+    <string name="btn_notif_access">Accedi alle notifiche</string>
+
+    <string name="section_new_rule">Nuova regola</string>
+    <string name="hint_package">package, es. com.whatsapp (vuoto = tutti)</string>
+    <string name="hint_keyword">parola o nome contatto (vuoto = tutti)</string>
+    <string name="btn_pick_app">Scegli app installata</string>
+    <string name="btn_pick_contact">Prendi nome dalla rubrica</string>
+    <string name="zone_format">Zona: %s</string>
+    <string name="zone_0">C fotocamera</string>
+    <string name="zone_1">Apostrofo</string>
+    <string name="zone_2">Cerchio</string>
+    <string name="zone_3">I centrale</string>
+    <string name="zone_4">Puntino</string>
+    <string name="btn_add">Aggiungi</string>
+    <string name="toast_rule_added">regola aggiunta</string>
+
+    <string name="section_rules">Regole attive</string>
+    <string name="no_rules">Nessuna regola. Le notifiche non accenderanno nulla.</string>
+    <string name="rule_all_apps">tutte le app</string>
+    <string name="rule_any_text">qualsiasi testo</string>
+    <string name="rule_kw_format">\'%s\'</string>
+    <string name="toast_rule_deleted">regola eliminata</string>
+
+    <string name="section_test">Test</string>
+    <string name="btn_all_off">Spegni tutto</string>
+
+    <string name="dialog_pick_app">Scegli app</string>
+    <string name="btn_cancel">annulla</string>
+    <string name="toast_contact_unreadable">contatto illeggibile</string>
+</resources>

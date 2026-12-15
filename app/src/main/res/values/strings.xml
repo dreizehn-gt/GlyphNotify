@@ -1,3 +1,35 @@
 <resources>
     <string name="app_name">GlyphNotify</string>
+
+    <string name="status_connected">Glyph: connected</string>
+    <string name="status_disconnected">Glyph: not connected</string>
+    <string name="btn_notif_access">Grant notification access</string>
+
+    <string name="section_new_rule">New rule</string>
+    <string name="hint_package">Package, e.g. com.whatsapp (empty = all)</string>
+    <string name="hint_keyword">Keyword or contact name (empty = all)</string>
+    <string name="btn_pick_app">Choose installed app</string>
+    <string name="btn_pick_contact">Pick name from contacts</string>
+    <string name="zone_format">Zone: %s</string>
+    <string name="zone_0">Camera C</string>
+    <string name="zone_1">Apostrophe</string>
+    <string name="zone_2">Circle</string>
+    <string name="zone_3">Vertical I</string>
+    <string name="zone_4">Dot</string>
+    <string name="btn_add">Add</string>
+    <string name="toast_rule_added">rule added</string>
+
+    <string name="section_rules">Active rules</string>
+    <string name="no_rules">No rules yet. Notifications will not light anything.</string>
+    <string name="rule_all_apps">all apps</string>
+    <string name="rule_any_text">any text</string>
+    <string name="rule_kw_format">\'%s\'</string>
+    <string name="toast_rule_deleted">rule deleted</string>
+
+    <string name="section_test">Test</string>
+    <string name="btn_all_off">Turn all off</string>
+
+    <string name="dialog_pick_app">Choose app</string>
+    <string name="btn_cancel">cancel</string>
+    <string name="toast_contact_unreadable">contact unreadable</string>
 </resources>
