@@ -1,5 +1,7 @@
 # GlyphNotify
 
+[![GitHub](https://img.shields.io/badge/GitHub-dreizehn--gt/GlyphNotify-181717?logo=github)](https://github.com/dreizehn-gt/GlyphNotify)
+
 Advanced Glyph notifications for Nothing Phone (1) running ParanoidGlyph (AOSPA / LineageOS-based ROMs).
 
 Maps notifications to Glyph zones per app and per contact. Nothing OS only offers a single
