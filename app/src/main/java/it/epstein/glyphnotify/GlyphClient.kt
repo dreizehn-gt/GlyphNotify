@@ -50,6 +50,18 @@ object GlyphClient {
 
     fun connected() = glyph != null && session
 
+    // sonda: riscrive il frame corrente (valori identici, nessun LED cambia)
+    // e riporta se il servizio risponde davvero adesso.
+    fun ping(): Boolean {
+        if (glyph == null || !session) return false
+        return try {
+            glyph?.setFrameColors(current)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     // zones: 5 valori 0..4095
     fun setColors(zones: IntArray) {
         try {
