@@ -2,21 +2,20 @@ package it.epstein.glyphnotify
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PathEffect
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 
 // Selettore visuale del glifo del Phone (1): cinque zone cliccabili.
-// Layout sulle proporzioni reali del retro: C attorno al modulo fotocamera
-// in alto a sinistra, apostrofo accanto, grande anello al centro con gap
-// a sinistra, linea verticale sotto, puntino in fondo.
-// Spenti: quasi invisibili (#2E2E2E sottile). Selezionato: bianco con alone,
-// come un LED che filtra dal diffusore, piu' anello rosso di conferma.
+// Geometria ricavata dall'asset ufficiale Nothing Frame5-transparent.png
+// (analisi pixel: corpo 483x1009). C: ovale attorno al modulo fotocamera
+// con apertura a destra; apostrofo: diagonale dritta in alto a destra;
+// anello: grande rettangolo arrotondato col lato sinistro dritto e
+// apertura a destra; linea verticale sotto; puntino in fondo.
+// Spenti: quasi invisibili (GLYPH_DIM sottile). Selezionato: bianco con
+// alone statico, come un LED che filtra dal diffusore.
 class GlyphPickerView(
     context: Context,
     private val selected: () -> Int,
@@ -26,11 +25,10 @@ class GlyphPickerView(
     private val dp = resources.displayMetrics.density
     private fun dp(v: Float) = v * dp
 
-    private val colOff = Color.parseColor("#FF2E2E2E")
-    private val colOn = Color.WHITE
-    private val colAccent = Color.parseColor("#FFD71921")
-    private val colBack = Color.parseColor("#FF0A0A0A")
-    private val colBackStroke = Color.parseColor("#FF3A3A3A")
+    private val colOff = MainActivity.GlyphTheme.GLYPH_DIM
+    private val colOn = MainActivity.GlyphTheme.GLYPH_ON
+    private val colBack = MainActivity.GlyphTheme.BG
+    private val colBackStroke = MainActivity.GlyphTheme.BORDER
 
     private val stroke = Paint().apply {
         style = Paint.Style.STROKE
@@ -41,103 +39,98 @@ class GlyphPickerView(
         style = Paint.Style.FILL
         isAntiAlias = true
     }
-    private val confirm = Paint().apply {
-        style = Paint.Style.STROKE
-        isAntiAlias = true
-        strokeWidth = dp(1.5f)
-        color = colAccent
-        pathEffect = DashPathEffect(floatArrayOf(dp(4f), dp(6f)), 0f)
-    }
 
     init {
-        setLayerType(LAYER_TYPE_SOFTWARE, null) // serve per il glow (shadow layer)
+        setLayerType(LAYER_TYPE_SOFTWARE, null) // il glow (shadow layer) richiede rendering software
     }
 
     private class Zone(
         val hit: RectF,
-        // centro e raggio dell'anello rosso di conferma
-        val ringCx: () -> Float,
-        val ringCy: () -> Float,
-        val ringR: () -> Float,
         val draw: (Canvas, Paint, Boolean) -> Unit
     )
 
     private lateinit var zones: List<Zone>
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        // il retro del telefono: 1:2.1, centrato e largo quanto la vista
-        val backH = minOf(h.toFloat(), w * 2.1f)
-        val backW = backH / 2.1f
+        // geometria misurata a programmi sull'asset ufficiale Nothing
+        // (Glyph-Developer-Kit assets/Frame5-transparent.png, 1025x1660):
+        // corpo telefono 483x1009 (aspect 2.09), zone in frazioni del corpo.
+        val backH = minOf(h.toFloat(), w * 2.09f)
+        val backW = backH / 2.09f
         val bx = (w - backW) / 2f
         val by = 0f
         fun x(f: Float) = bx + backW * f
         fun y(f: Float) = by + backH * f
 
-        val circleR = backW * 0.286f + dp(14f)   // anello centrale
-        val cameraR = backW * 0.121f   // C fotocamera
-        val dotR = backW * 0.03f       // puntino
-
-        val cx = x(0.50f)
-        val cy = y(0.49f)
-
         val minHit = dp(48f)
-
         fun hitRect(cxh: Float, cyh: Float, r: Float): RectF {
             val half = maxOf(r, minHit / 2f)
             return RectF(cxh - half, cyh - half, cxh + half, cyh + half)
         }
 
-        val cameraCx = x(0.236f)
-        val cameraCy = y(0.136f)
-        val apoCx = x(0.80f)
-        val apoCy = cameraCy
-        val lineCx = cx
-        val lineTop = y(0.69f)
-        val lineBot = y(0.91f)
-        val dotCx = cx
-        val dotCy = y(0.95f)
+        // 0: C fotocamera: ovale attorno al modulo, apertura a destra (+-15 gradi)
+        // leggermente ridotto rispetto alla misura dell'asset: non deve toccare l'anello
+        val cCx = x(0.190f); val cCy = y(0.122f)
+        val cRx = backW * 0.108f; val cRy = backH * 0.086f
+
+        // 1: apostrofo: diagonale dritta (non curva), dall'alto a destra al basso a sinistra
+        val apoX1 = x(0.867f); val apoY1 = y(0.0565f)
+        val apoX2 = x(0.664f); val apoY2 = y(0.1755f)
+
+        // 2: anello centrale: rettangolo arrotondato, lato sinistro dritto,
+        //    apertura sul lato destro a meta' altezza
+        val rCx = x(0.502f); val rCy = y(0.487f)
+        val rHw = backW * 0.420f; val rHh = backH * 0.257f
+        val rCorr = backW * 0.25f   // angoli ampi: lettura ottagonale
+        val gapTop = y(0.338f); val gapBot = y(0.497f)
+
+        // 3: linea verticale
+        val lineCx = x(0.502f)
+        val lineTop = y(0.801f); val lineBot = y(0.913f)
+
+        // 4: puntino
+        val dotCx = x(0.504f); val dotCy = y(0.944f)
+        val dotR = maxOf(backW * 0.022f, dp(2.5f))
 
         zones = listOf(
             // 0: C fotocamera
-            Zone(hitRect(cameraCx, cameraCy, cameraR), { cameraCx }, { cameraCy },
-                { cameraR + dp(12f) }) { c, s, sel ->
-                val rect = RectF(cameraCx - cameraR, cameraCy - cameraR,
-                    cameraCx + cameraR, cameraCy + cameraR)
+            Zone(hitRect(cCx, cCy, cRy)) { c, s, sel ->
+                val rect = RectF(cCx - cRx, cCy - cRy, cCx + cRx, cCy + cRy)
                 val p = Path()
-                p.addArc(rect, 60f, 240f)  // aperta a destra
+                p.addArc(rect, 15f, 330f)  // apertura a destra
                 styleStroke(s, sel)
                 c.drawPath(p, s)
             },
             // 1: apostrofo
-            Zone(hitRect(apoCx, apoCy, dp(20f)), { apoCx }, { apoCy },
-                { dp(26f) }) { c, s, sel ->
-                val len = backW * 0.125f
-                val bend = len * 0.45f
-                val p = Path()
-                p.moveTo(apoCx, apoCy - len / 2)
-                p.quadTo(apoCx + bend, apoCy, apoCx, apoCy + len / 2)
+            Zone(hitRect((apoX1 + apoX2) / 2, (apoY1 + apoY2) / 2, backW * 0.16f)) { c, s, sel ->
                 styleStroke(s, sel)
-                c.drawPath(p, s)
+                c.drawLine(apoX1, apoY1, apoX2, apoY2, s)
             },
-            // 2: grande anello, gap a sinistra
-            Zone(hitRect(cx, cy, circleR), { cx }, { cy },
-                { circleR + dp(14f) }) { c, s, sel ->
-                val rect = RectF(cx - circleR, cy - circleR, cx + circleR, cy + circleR)
+            // 2: anello centrale con gap a destra
+            Zone(hitRect(rCx, rCy, rHh)) { c, s, sel ->
+                val left = rCx - rHw; val right = rCx + rHw
+                val top = rCy - rHh; val bot = rCy + rHh
                 val p = Path()
-                p.addArc(rect, 45f, 270f) // da 45 a 315 gradi, passando per sinistra
+                p.moveTo(right, gapBot)
+                p.lineTo(right, bot - rCorr)
+                p.arcTo(RectF(right - 2 * rCorr, bot - 2 * rCorr, right, bot), 0f, 90f)
+                p.lineTo(left + rCorr, bot)
+                p.arcTo(RectF(left, bot - 2 * rCorr, left + 2 * rCorr, bot), 90f, 90f)
+                p.lineTo(left, top + rCorr)
+                p.arcTo(RectF(left, top, left + 2 * rCorr, top + 2 * rCorr), 180f, 90f)
+                p.lineTo(right - rCorr, top)
+                p.arcTo(RectF(right - 2 * rCorr, top, right, top + 2 * rCorr), 270f, 90f)
+                p.lineTo(right, gapTop)
                 styleStroke(s, sel)
                 c.drawPath(p, s)
             },
             // 3: linea verticale
-            Zone(hitRect(lineCx, (lineTop + lineBot) / 2, (lineBot - lineTop) / 2),
-                { lineCx }, { (lineTop + lineBot) / 2 },
-                { (lineBot - lineTop) / 2 + dp(14f) }) { c, s, sel ->
+            Zone(hitRect(lineCx, (lineTop + lineBot) / 2, (lineBot - lineTop) / 2)) { c, s, sel ->
                 styleStroke(s, sel)
                 c.drawLine(lineCx, lineTop, lineCx, lineBot, s)
             },
             // 4: puntino
-            Zone(hitRect(dotCx, dotCy, dotR), { dotCx }, { dotCy },
-                { dotR + dp(14f) }) { c, s, sel ->
+            Zone(hitRect(dotCx, dotCy, dotR)) { c, s, sel ->
                 if (sel) {
                     fill.color = colOn
                     fill.setShadowLayer(dp(8f), 0f, 0f, colOn)
@@ -183,9 +176,6 @@ class GlyphPickerView(
 
         val sel = selected()
         zones.forEachIndexed { i, z -> z.draw(canvas, stroke, i == sel) }
-        // anello rosso di conferma attorno alla zona selezionata
-        val z = zones[sel]
-        canvas.drawCircle(z.ringCx(), z.ringCy(), z.ringR(), confirm)
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {

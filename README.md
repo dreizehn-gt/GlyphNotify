@@ -15,7 +15,8 @@ Phone (1) with app or keyword matching, while everything else stays stock.
 - Notification listener that lights a Glyph zone of your choice when a notification arrives
 - Rules: exact package, keyword in title/text (e.g. a contact name), or both
 - Zone turns off when the notification is read or dismissed
-- Visual zone picker drawn from the actual Phone (1) glyph layout
+- Visual zone picker measured pixel-by-pixel from Nothing's official developer-kit zone map
+  (Frame5), including the rounded-octagon center ring and the straight apostrophe diagonal
 - Keepalive: re-asserts the frame every second while notifications are active, because the
   ROM's own animations (charging, notification animation, flip) clear the LEDs when they end
 
@@ -34,7 +35,7 @@ GlyphNotify ships a minimal handwritten AIDL client instead:
 - `register()` + `openSession()` + `setFrameColors(int[5])`, values `0..4095`
 - No SDK, no Nothing key, no special permissions
 
-Zone order in `setFrameColors` (Phone 1): `[C camera, apostrophe, big circle, I, dot]`.
+Zone order in `setFrameColors` (Phone 1): `[C camera, apostrophe, big ring, I, dot]`.
 
 ## Requirements
 
@@ -86,6 +87,9 @@ Zone picker:
 - One zone per notification; first matching rule wins
 - The ROM's charging animation temporarily overrides the frame while plugged in; the
   keepalive restores it within a second
+- The status pill in the header reflects AIDL service reachability and notification-listener
+  access; the ROM's Glyph interface on/off setting is not exposed to third-party apps, so the
+  pill can stay green while the system-level Glyph toggle is off
 
 ## Known port limitations (not caused by this app)
 
@@ -94,12 +98,16 @@ Zone picker:
 
 ## Disclaimer
 
+Unofficial project, not affiliated with, endorsed by or connected to Nothing Technology
+Limited. "Nothing", "Phone (1)" and "Glyph" are trademarks of their respective owners;
+this app is an independent utility for devices the user already owns.
+
 This app was built with AI assistance (Vibe / Mistral): the Kotlin code, the AIDL client and
 the graphics (zone picker, launcher icon) were largely AI-generated, then tested and iterated
-on a real Phone (1). The geometry of the in-app glyph is functional but visually rough.
+on a real Phone (1). The zone picker geometry is derived by pixel analysis of Nothing's
+official developer-kit zone map, with small hand-tuned adjustments.
 
-Contributions and patches are welcome, especially to the graphics side: a hand-tuned zone
-picker and a better launcher icon are the most valuable improvements.
+Contributions and patches are welcome, especially to the launcher icon.
 
 ## License
 

@@ -3,6 +3,10 @@
 
     <string name="status_connected">Glyph: connesso</string>
     <string name="status_disconnected">Glyph: non connesso</string>
+    <string name="pill_glyph_ok">Servizio OK</string>
+    <string name="pill_glyph_off">Servizio --</string>
+    <string name="pill_listener_ok">Listener OK</string>
+    <string name="pill_listener_off">Listener OFF</string>
     <string name="btn_notif_access">Accedi alle notifiche</string>
 
     <string name="section_new_rule">Nuova regola</string>
@@ -10,6 +14,8 @@
     <string name="hint_keyword">parola o nome contatto (vuoto = tutti)</string>
     <string name="btn_pick_app">Scegli app installata</string>
     <string name="btn_pick_contact">Prendi nome dalla rubrica</string>
+    <string name="btn_pick_app_short">App…</string>
+    <string name="btn_pick_contact_short">Contatto…</string>
     <string name="zone_format">Zona: %s</string>
     <string name="zone_0">C fotocamera</string>
     <string name="zone_1">Apostrofo</string>

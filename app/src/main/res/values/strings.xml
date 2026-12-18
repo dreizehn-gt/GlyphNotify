@@ -3,6 +3,10 @@
 
     <string name="status_connected">Glyph: connected</string>
     <string name="status_disconnected">Glyph: not connected</string>
+    <string name="pill_glyph_ok">Service OK</string>
+    <string name="pill_glyph_off">Service --</string>
+    <string name="pill_listener_ok">Listener OK</string>
+    <string name="pill_listener_off">Listener OFF</string>
     <string name="btn_notif_access">Grant notification access</string>
 
     <string name="section_new_rule">New rule</string>
@@ -10,6 +14,8 @@
     <string name="hint_keyword">Keyword or contact name (empty = all)</string>
     <string name="btn_pick_app">Choose installed app</string>
     <string name="btn_pick_contact">Pick name from contacts</string>
+    <string name="btn_pick_app_short">App…</string>
+    <string name="btn_pick_contact_short">Contact…</string>
     <string name="zone_format">Zone: %s</string>
     <string name="zone_0">Camera C</string>
     <string name="zone_1">Apostrophe</string>

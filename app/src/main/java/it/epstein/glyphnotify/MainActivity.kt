@@ -21,8 +21,21 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
+    // palette: monocromo Nothing, accento rosso riservato a CTA e allarmi
+    object GlyphTheme {
+        const val BG = 0xFF0B0B0D.toInt()
+        const val SURFACE = 0xFF141417.toInt()
+        const val BORDER = 0xFF26262B.toInt()
+        const val TEXT = 0xFFF2F2F5.toInt()
+        const val MUTED = 0xFF8E8E96.toInt()
+        const val ACCENT = 0xFFD71921.toInt()
+        const val GLYPH_ON = 0xFFFFFFFF.toInt()      // solo GlyphPickerView
+        const val GLYPH_DIM = 0xFF2E2E34.toInt()     // solo GlyphPickerView
+    }
+
     private lateinit var rulesView: LinearLayout
-    private lateinit var statusView: TextView
+    private lateinit var statusPill: TextView
+    private lateinit var grantAccessButton: Button
     private var rules = mutableListOf<Rule>()
     private var selectedZone = 0
     private lateinit var kwEdit: EditText
@@ -33,20 +46,45 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.zone_3), getString(R.string.zone_4)
         )
     }
-    // palette: monocromo Nothing, accento rosso
-    private val bg = Color.parseColor("#FF000000")
-    private val card = Color.parseColor("#FF161616")
-    private val accent = Color.parseColor("#FFD71921")
-    private val textMain = Color.parseColor("#FFFFFFFF")
-    private val textDim = Color.parseColor("#FF7A7A7A")
+    private val bg = GlyphTheme.BG
+    private val card = GlyphTheme.SURFACE
+    private val accent = GlyphTheme.ACCENT
+    private val textMain = GlyphTheme.TEXT
+    private val textDim = GlyphTheme.MUTED
 
     private val handler = Handler(Looper.getMainLooper())
+
+    private fun listenerEnabled(): Boolean =
+        Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+            ?.contains(packageName) == true
+
+    private fun refreshStatus() {
+        val glyphOk = GlyphClient.ping()
+        val listenerOk = listenerEnabled()
+        statusPill.text = listOf(
+            if (glyphOk) getString(R.string.pill_glyph_ok) else getString(R.string.pill_glyph_off),
+            if (listenerOk) getString(R.string.pill_listener_ok) else getString(R.string.pill_listener_off)
+        ).joinToString(" · ")
+        applyPillStyle(statusPill, ok = glyphOk && listenerOk)
+        grantAccessButton.visibility = if (listenerOk) android.view.View.GONE else android.view.View.VISIBLE
+    }
+
     private val statusTick = object : Runnable {
         override fun run() {
-            statusView.text = if (GlyphClient.connected())
-                getString(R.string.status_connected) else getString(R.string.status_disconnected)
-            handler.postDelayed(this, 2000)
+            refreshStatus()
+            handler.postDelayed(this, 2000L)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.removeCallbacks(statusTick)
+        handler.post(statusTick)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(statusTick)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,52 +99,62 @@ class MainActivity : AppCompatActivity() {
             setPadding(56, 112, 56, 112)
         }
 
-        // header
-        root.addView(TextView(this).apply {
+        // header: titolo + pill di stato su una riga
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        header.addView(TextView(this).apply {
             text = "GlyphNotify"
             textSize = 28f
             setTextColor(textMain)
             typeface = Typeface.create("sans-serif-light", Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
-        statusView = TextView(this).apply {
-            setTextColor(textDim)
-            textSize = 13f
+        statusPill = TextView(this).apply {
+            textSize = 12f
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setOnClickListener {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER_VERTICAL }
         }
-        root.addView(statusView)
-        handler.post(statusTick)
+        applyPillStyle(statusPill, ok = false)
+        header.addView(statusPill)
+        root.addView(header)
 
-        root.addView(space(24))
+        root.addView(space(12))
 
-        root.addView(outlinedButton(getString(R.string.btn_notif_access)) {
+        grantAccessButton = outlinedButton(getString(R.string.btn_notif_access)) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
+        }
+        root.addView(grantAccessButton)
 
         root.addView(space(28))
         root.addView(sectionLabel(getString(R.string.section_new_rule)))
 
         val pkgEdit = input(getString(R.string.hint_package))
         kwEdit = input(getString(R.string.hint_keyword))
-        root.addView(pkgEdit)
-        root.addView(kwEdit)
-        root.addView(space(8))
-
-        root.addView(outlinedButton(getString(R.string.btn_pick_app)) {
+        // coppie campo+picker affiancate: il bottone sta accanto al suo campo
+        fun row(field: EditText, button: Button) {
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            field.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            button.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ).apply { setMargins(dp(8), 0, 0, 0) }
+            r.addView(field)
+            r.addView(button)
+            root.addView(r)
+            root.addView(space(8))
+        }
+        row(pkgEdit, outlinedButton(getString(R.string.btn_pick_app_short)) {
             showAppPicker { pkg ->
                 pkgEdit.setText(pkg)
                 Toast.makeText(this, pkg, Toast.LENGTH_SHORT).show()
             }
-        }.apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
         })
-        root.addView(outlinedButton(getString(R.string.btn_pick_contact)) {
+        row(kwEdit, outlinedButton(getString(R.string.btn_pick_contact_short)) {
             startActivityForResult(
                 Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI), 41
-            )
-        }.apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
         })
         root.addView(space(12))
@@ -125,7 +173,7 @@ class MainActivity : AppCompatActivity() {
             zoneLabel.text = getString(R.string.zone_format, zoneNames[selectedZone])
         })
         picker.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(280)
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(320)
         )
         root.addView(picker)
 
@@ -147,35 +195,45 @@ class MainActivity : AppCompatActivity() {
         root.addView(space(28))
         root.addView(sectionLabel(getString(R.string.section_test)))
 
-        // griglia 2x3 di pulsanti test
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun row(vararg zones: Int) {
-            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            zones.forEach { z ->
-                r.addView(outlinedButton(zoneNames[z]) {
-                    GlyphClient.connect(this)
-                    GlyphClient.setZone(z, 4095)
-                }.apply {
-                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                        setMargins(0, 0, 12, 12)
-                    }
-                })
-            }
-            grid.addView(r)
+        // riga unica di 5 pill compatte, sigle con contentDescription completo
+        val testRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val sigle = listOf("C", "/", "O", "I", "•")
+        for (z in 0..4) {
+            testRow.addView(compactPill(sigle[z], zoneNames[z]) {
+                GlyphClient.connect(this)
+                GlyphClient.setZone(z, 4095)
+            }.apply {
+                // il bullet rende più piccolo degli altri glifi a pari corpo
+                if (z == 4) textSize = 16f
+                layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply {
+                    setMargins(0, 0, if (z < 4) dp(6) else 0, 0)
+                }
+            })
         }
-        row(0, 1, 2)
-        row(3, 4)
-        root.addView(grid)
+        root.addView(testRow)
+        root.addView(space(8))
 
-        root.addView(outlinedButton(getString(R.string.btn_all_off)) { GlyphClient.offAll() }.apply {
+        root.addView(compactPill(getString(R.string.btn_all_off), getString(R.string.btn_all_off)) {
+            GlyphClient.offAll()
+        }.apply {
             layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 12, 0, 0) }
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(36)
+            )
         })
 
         root.addView(space(28))
-        root.addView(outlinedButton(getString(R.string.btn_github)) {
-            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/dreizehn-gt/GlyphNotify")))
+        // footer: semplice testo cliccabile, non un comando
+        root.addView(TextView(this).apply {
+            text = getString(R.string.btn_github)
+            setTextColor(textDim)
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setOnClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/dreizehn-gt/GlyphNotify")))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         })
 
         scroll.addView(root)
@@ -221,9 +279,35 @@ class MainActivity : AppCompatActivity() {
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h)
     }
 
+    private fun compactPill(label: String, description: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 13f
+        setTextColor(textMain)
+        contentDescription = description
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 18f
+            setColor(GlyphTheme.SURFACE)
+            setStroke(1, GlyphTheme.BORDER)
+        }
+        setPadding(0, 0, 0, 0)
+        setOnClickListener { onClick() }
+    }
+
+    private fun applyPillStyle(pill: TextView, ok: Boolean) {
+        pill.setTextColor(if (ok) GlyphTheme.TEXT else GlyphTheme.ACCENT)
+        pill.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 28f
+            setColor(GlyphTheme.SURFACE)
+            setStroke(1, if (ok) GlyphTheme.BORDER else GlyphTheme.ACCENT)
+        }
+    }
+
     private fun sectionLabel(s: String) = TextView(this).apply {
         text = s
-        setTextColor(accent)
+        setTextColor(GlyphTheme.MUTED)
         textSize = 14f
         letterSpacing = 0.1f
         typeface = Typeface.DEFAULT_BOLD
