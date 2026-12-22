@@ -64,6 +64,7 @@ object GlyphClient {
 
     // zones: 5 valori 0..4095
     fun setColors(zones: IntArray) {
+        current = zones.copyOf()
         try {
             glyph?.setFrameColors(zones)
         } catch (_: Exception) {
@@ -94,10 +95,15 @@ object GlyphClient {
     private val handler = Handler(Looper.getMainLooper())
     private var keepAlive = false
 
+    // se impostato, il keepalive ricalcola il frame dal vivo (insieme
+    // notifiche attive) invece di riscrivere un frame congelato
+    var onRefresh: (() -> Unit)? = null
+
     private val tick = object : Runnable {
         override fun run() {
             if (!keepAlive) return
-            setColors(current)
+            val refresh = onRefresh
+            if (refresh != null) refresh() else setColors(current)
             handler.postDelayed(this, 1000)
         }
     }

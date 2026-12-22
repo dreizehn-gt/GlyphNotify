@@ -80,4 +80,23 @@ class RuleMatcherTest {
         val r = RuleMatcher.select(listOf(b, a), pkg, "WAL_Irene", "x")
         assertEquals(4, r!!.zone)
     }
+
+    @Test
+    fun removedWithNoActiveNotificationsGivesZeroFrame() {
+        // l'ultima notifica viene rimossa: insieme vuoto => frame tutto a zero
+        val frame = RuleMatcher.frameFor(emptyList())
+        assertArrayEquals(intArrayOf(0, 0, 0, 0, 0), frame)
+    }
+
+    @Test
+    fun frameIsUnionOfActiveZones() {
+        val frame = RuleMatcher.frameFor(listOf(1, 3, 1))
+        assertArrayEquals(intArrayOf(0, 4095, 0, 4095, 0), frame)
+    }
+
+    @Test
+    fun frameIgnoresInvalidZoneValues() {
+        val frame = RuleMatcher.frameFor(listOf(-1, 7))
+        assertArrayEquals(intArrayOf(0, 0, 0, 0, 0), frame)
+    }
 }

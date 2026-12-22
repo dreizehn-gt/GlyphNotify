@@ -22,4 +22,16 @@ object RuleMatcher {
                     .thenBy { -it.index }
             )
             ?.value
+
+    /**
+     * Frame corrente = unione delle zone delle notifiche attive.
+     * Insieme vuoto => frame a zero (tutte le zone spente).
+     */
+    fun frameFor(zones: Collection<Int>): IntArray {
+        val frame = IntArray(5)
+        for (z in zones) {
+            if (z in 0..4) frame[z] = 4095
+        }
+        return frame
+    }
 }
