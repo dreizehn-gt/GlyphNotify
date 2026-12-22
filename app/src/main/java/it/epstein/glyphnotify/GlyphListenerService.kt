@@ -45,7 +45,7 @@ class GlyphListenerService : NotificationListenerService() {
         val text = extras?.getCharSequence("android.text")?.toString() ?: ""
         val pkg = n.packageName ?: ""
 
-        val rule = rules.firstOrNull { it.matches(pkg, title, text) }
+        val rule = RuleMatcher.select(rules, pkg, title, text)
         if (rule == null) {
             Log.d("GlyphNotify", "nessuna regola combacia: $pkg / $title")
             return

@@ -13,7 +13,8 @@ Phone (1) with app or keyword matching, while everything else stays stock.
 ## Features
 
 - Notification listener that lights a Glyph zone of your choice when a notification arrives
-- Rules: exact package, keyword in title/text (e.g. a contact name), or both
+- Rules: exact package, keyword in title/text (e.g. a contact name), or both; longest
+  matching keyword wins
 - Zone turns off when the notification is read or dismissed
 - Visual zone picker measured pixel-by-pixel from Nothing's official developer-kit zone map
   (Frame5), including the rounded-octagon center ring and the straight apostrophe diagonal
@@ -84,7 +85,9 @@ Zone picker:
 - Matching is a plain substring match on notification title/text; the built-in contact
   picker just fills in the contact's display name, so notifications that don't include
   the exact name won't match
-- One zone per notification; first matching rule wins
+- One zone per notification; when multiple rules match, the longest keyword wins (e.g. a
+  `WAL_Irene` rule beats a generic `WAL_` rule), so more specific rules override generic ones
+  without ordering or exclusions
 - The ROM's charging animation temporarily overrides the frame while plugged in; the
   keepalive restores it within a second
 - The status pill in the header reflects AIDL service reachability and notification-listener
