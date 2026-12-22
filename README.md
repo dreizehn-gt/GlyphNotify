@@ -86,7 +86,7 @@ Zone picker:
   picker just fills in the contact's display name, so notifications that don't include
   the exact name won't match
 - One zone per notification; when multiple rules match, the longest keyword wins (e.g. a
-  `WAL_Irene` rule beats a generic `WAL_` rule), so more specific rules override generic ones
+  `John_Doe` rule beats a generic `John` rule), so more specific rules override generic ones
   without ordering or exclusions
 - The ROM's charging animation temporarily overrides the frame while plugged in; the
   keepalive restores it within a second
